@@ -1,0 +1,10 @@
+fastapi
+uvicorn
+pydantic
+pandas
+numpy
+xgboost
+joblib
+requests
+python-dotenv
+python-multipart
