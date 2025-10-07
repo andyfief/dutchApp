@@ -19,54 +19,30 @@
 <body>
   <div class="container">
     <div class="left-side">
-      <h1>Dutch Bros Sales Forecasting with XGBoost Ensemble!</h1>
-      <div class="description">
-        <p>This application uses an advanced XGBoost ensemble model to predict Dutch Bros coffee sales based on historical patterns and temporal features.</p>
-        <p>The model combines two complementary XGBoost models: a <strong>baseline model</strong> that captures long-term trends and seasonality, and a <strong>residual model</strong> that learns from recent patterns and short-term variations.</p>
-        <p>Historical sales data was used to train and validate the ensemble using sliding-window cross-validation, achieving high accuracy across different seasonal patterns.</p>
-        <p>Select a start date to generate 7-day hourly sales forecasts. The model considers temporal features like hour of day, day of week, seasonality, and historical trends.</p>
-        <div class="model-info">
-          <h3>Ensemble Architecture:</h3>
-          <ul>
-            <li><span class="baseline">Baseline Model:</span> Captures seasonal trends and long-term patterns</li>
-            <li><span class="residual">Residual Model:</span> Learns from recent deviations and short-term signals</li>
-            <li><span class="combined">Final Prediction:</span> Baseline + Residual for comprehensive forecasting</li>
-          </ul>
-        </div>
-      </div>
+      <h1>EastCo DB Sales Forecasting - A2</h1>
       
       <div class="controls">
         <div class="date-picker-container">
           <label for="datePicker">Select Forecast Start Date:</label>
           <input type="text" id="datePicker" placeholder="Select date..." />
         </div>
-        <div class="checkbox-section">
-                <h4>Holiday Settings:</h4>
-                <div class="checkbox-grid">
-                <label><input type="checkbox" id="memorialDay"> Memorial Day</label>
-                <label><input type="checkbox" id="independenceDay"> Independence Day</label>
-                <label><input type="checkbox" id="laborDay"> Labor Day</label>
-                <label><input type="checkbox" id="christmasDay"> Christmas Day</label>
-                <label><input type="checkbox" id="newYearsDay"> New Years Day</label>
-                <label><input type="checkbox" id="ThanksgivingDay"> Thanksgiving Day</label>
-                <label><input type="checkbox" id="MLKJrDay"> MLK Jr Day</label>
-                <label><input type="checkbox" id="ColumbusDay"> Columbus Day</label>
-                <label><input type="checkbox" id="christmasWeek"> Christmas Week</label>
-                <label><input type="checkbox" id="thanksgivingWeek"> Thanksgiving Week</label>
-                </div>
-            </div>
-            
-            <div class="checkbox-section">
-                <h4>Promotional Campaigns:</h4>
-                <div class="checkbox-grid">
-                <label><input type="checkbox" id="Buck_4_Kids"> Buck 4 Kids</label>
-                <label><input type="checkbox" id="Drink_One_for_Dane"> Drink One for Dane</label>
-                <label><input type="checkbox" id="Dutch_Luv"> Dutch Luv</label>
-                <label><input type="checkbox" id="Pet_Themed_Drop"> Pet Themed Drop</label>
-                <label><input type="checkbox" id="Other_Drop"> Other Drop</label>
-                <label><input type="checkbox" id="Sticker_Drop"> Sticker Drop</label>
-                </div>
-            </div>
+        <div class="holiday-detection-section">
+          <h4>Detected Holidays in Forecast Period:</h4>
+          <div id="holidayIndicators" class="holiday-indicators">
+              <p class="no-holidays">Select a date to detect holidays</p>
+          </div>
+        </div>
+          <div class="checkbox-section">
+              <h4>Promotional Campaigns:</h4>
+              <div class="checkbox-grid">
+              <label><input type="checkbox" id="Buck_4_Kids"> Buck 4 Kids</label>
+              <label><input type="checkbox" id="Drink_One_for_Dane"> Drink One for Dane</label>
+              <label><input type="checkbox" id="Dutch_Luv"> Dutch Luv</label>
+              <label><input type="checkbox" id="Pet_Themed_Drop"> Pet Themed Drop</label>
+              <label><input type="checkbox" id="Other_Drop"> Other Drop</label>
+              <label><input type="checkbox" id="Sticker_Drop"> Sticker Drop</label>
+              </div>
+          </div>
         </div>
         
         <div id="dates">

@@ -185,6 +185,26 @@ function isThanksgiving(dateStr) {
   return date.format('YYYY-MM-DD') === fourthThursday;
 }
 
+function getFourthThursdayOfMonth(year, month) {
+  // month is 0-based (0 = January)
+  let date = dayjs(`${year}-${String(month + 1).padStart(2, '0')}-01`);
+  let thursdayCount = 0;
+
+  // iterate through days of the month
+  while (date.month() === month) {
+    if (date.day() === 4) { // 4 = Thursday
+      thursdayCount++;
+      if (thursdayCount === 4) {
+        return date.format('YYYY-MM-DD');
+      }
+    }
+    date = date.add(1, 'day');
+  }
+
+  // In case the month doesn’t have 4 Thursdays (rare but possible)
+  return null;
+}
+
 function isMLKDay(dateStr) {
   const date = dayjs(dateStr);
   if (date.month() !== 0) return false; // Must be January
@@ -233,6 +253,16 @@ function getFirstMondayOfMonth(year, month) {
   return date.format('YYYY-MM-DD');
 }
 
+function getSecondMondayOfMonth(year, month) {
+  let date = dayjs(`${year}-${String(month + 1).padStart(2, '0')}-01`);
+  let mondayCount = 0;
+  while (mondayCount < 2) {
+    if (date.day() === 1) mondayCount++;
+    if (mondayCount < 2) date = date.add(1, 'day');
+  }
+  return date.format('YYYY-MM-DD');
+}
+
 function getThirdMondayOfMonth(year, month) {
   let date = dayjs(`${year}-${String(month + 1).padStart(2, '0')}-01`);
   let mondayCount = 0;
@@ -241,6 +271,81 @@ function getThirdMondayOfMonth(year, month) {
     if (mondayCount < 3) date = date.add(1, 'day');
   }
   return date.format('YYYY-MM-DD');
+}
+
+function detectHolidaysInRange(startDateText, days = 7) {
+  const holidays = [];
+  const holidayEmojis = {
+    'Memorial Day': '🎖️',
+    'Independence Day': '🎆',
+    'Labor Day': '👷',
+    'Christmas Day': '🎄',
+    'New Years Day': '🎉',
+    'Thanksgiving Day': '🦃',
+    'MLK Jr Day': '✊',
+    'Columbus Day': '🚢',
+    'Christmas Week': '🎄',
+    'Thanksgiving Week': '🦃'
+  };
+  
+  for (let d = 0; d < days; d++) {
+    const currentDay = dayjs(startDateText).add(d, 'day');
+    const dateKey = currentDay.format('YYYY-MM-DD');
+    
+    // Check each holiday
+    if (isMemorialDay(dateKey)) holidays.push({ name: 'Memorial Day', date: dateKey, isWeek: false });
+    if (isJuly4th(dateKey)) holidays.push({ name: 'Independence Day', date: dateKey, isWeek: false });
+    if (isLaborDay(dateKey)) holidays.push({ name: 'Labor Day', date: dateKey, isWeek: false });
+    if (isChristmas(dateKey)) holidays.push({ name: 'Christmas Day', date: dateKey, isWeek: false });
+    if (isNewYears(dateKey)) holidays.push({ name: 'New Years Day', date: dateKey, isWeek: false });
+    if (isThanksgiving(dateKey)) holidays.push({ name: 'Thanksgiving Day', date: dateKey, isWeek: false });
+    if (isMLKDay(dateKey)) holidays.push({ name: 'MLK Jr Day', date: dateKey, isWeek: false });
+    if (isColumbusDay(dateKey)) holidays.push({ name: 'Columbus Day', date: dateKey, isWeek: false });
+  }
+  
+  // Check for week-long holidays (only add if not already detected)
+  for (let d = 0; d < days; d++) {
+    const currentDay = dayjs(startDateText).add(d, 'day');
+    const dateKey = currentDay.format('YYYY-MM-DD');
+    
+    if (isChristmasWeek(dateKey) && !holidays.some(h => h.name === 'Christmas Week')) {
+      holidays.push({ name: 'Christmas Week', date: dateKey, isWeek: true });
+    }
+    if (isThanksgivingWeek(dateKey) && !holidays.some(h => h.name === 'Thanksgiving Week')) {
+      holidays.push({ name: 'Thanksgiving Week', date: dateKey, isWeek: true });
+    }
+  }
+  
+  return holidays;
+}
+
+function updateHolidayIndicators(holidays) {
+  const container = document.getElementById('holidayIndicators');
+  
+  const holidayEmojis = {
+    'Memorial Day': '🎖️',
+    'Independence Day': '🎆',
+    'Labor Day': '👷',
+    'Christmas Day': '🎄',
+    'New Years Day': '🎉',
+    'Thanksgiving Day': '🦃',
+    'MLK Jr Day': '✊',
+    'Columbus Day': '🚢',
+    'Christmas Week': '🎄',
+    'Thanksgiving Week': '🦃'
+  };
+  
+  if (holidays.length === 0) {
+    container.innerHTML = '<p class="no-holidays">No holidays detected in this period</p>';
+    return;
+  }
+  
+  container.innerHTML = holidays.map(holiday => `
+    <div class="holiday-badge ${holiday.isWeek ? 'holiday-badge-week' : ''}">
+      <span class="holiday-badge-icon">${holidayEmojis[holiday.name]}</span>
+      <span>${holiday.name}</span>
+    </div>
+  `).join('');
 }
 
 function isValidBusinessHour(datetime) {
@@ -335,18 +440,55 @@ function generateSampleData(dateText, holidays = {}, promos = {}){
 }
 
 function getHolidayStates() {
-  return {
-    memorialDay: document.getElementById('memorialDay')?.checked || false,
-    independenceDay: document.getElementById('independenceDay')?.checked || false,
-    laborDay: document.getElementById('laborDay')?.checked || false,
-    christmasDay: document.getElementById('christmasDay')?.checked || false,
-    newYearsDay: document.getElementById('newYearsDay')?.checked || false,
-    ThanksgivingDay: document.getElementById('ThanksgivingDay')?.checked || false,
-    MLKJrDay: document.getElementById('MLKJrDay')?.checked || false,
-    ColumbusDay: document.getElementById('ColumbusDay')?.checked || false,
-    christmasWeek: document.getElementById('christmasWeek')?.checked || false,
-    thanksgivingWeek: document.getElementById('thanksgivingWeek')?.checked || false
+  // Automatically detect holidays based on current date selection
+  if (!selectedDateText) {
+    return {
+      memorialDay: false,
+      independenceDay: false,
+      laborDay: false,
+      christmasDay: false,
+      newYearsDay: false,
+      ThanksgivingDay: false,
+      MLKJrDay: false,
+      ColumbusDay: false,
+      christmasWeek: false,
+      thanksgivingWeek: false
+    };
+  }
+  
+  const detectedHolidays = detectHolidaysInRange(selectedDateText, 7);
+  const holidayMap = {
+    'Memorial Day': 'memorialDay',
+    'Independence Day': 'independenceDay',
+    'Labor Day': 'laborDay',
+    'Christmas Day': 'christmasDay',
+    'New Years Day': 'newYearsDay',
+    'Thanksgiving Day': 'ThanksgivingDay',
+    'MLK Jr Day': 'MLKJrDay',
+    'Columbus Day': 'ColumbusDay',
+    'Christmas Week': 'christmasWeek',
+    'Thanksgiving Week': 'thanksgivingWeek'
   };
+  
+  const states = {
+    memorialDay: false,
+    independenceDay: false,
+    laborDay: false,
+    christmasDay: false,
+    newYearsDay: false,
+    ThanksgivingDay: false,
+    MLKJrDay: false,
+    ColumbusDay: false,
+    christmasWeek: false,
+    thanksgivingWeek: false
+  };
+  
+  detectedHolidays.forEach(holiday => {
+    const key = holidayMap[holiday.name];
+    if (key) states[key] = true;
+  });
+  
+  return states;
 }
 
 function getPromoStates() {
@@ -400,13 +542,17 @@ function initializeDatePicker() {
     enableTime: false,
     dateFormat: "Y-m-d",
     defaultDate: new Date(),
-    maxDate: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000),
+    maxDate: new Date(Date.now() + 365 * 24 * 60 * 60 * 1000), // 365 days from now in milliseconds
     onChange: function(selectedDates, dateStr, instance) {
       if (selectedDates.length > 0) {
         selectedDateText = dateStr;
         document.getElementById('startDateOutput').textContent = dateStr + ' 00:00';
         
-        // Get current checkbox states
+        // Detect and display holidays
+        const detectedHolidays = detectHolidaysInRange(dateStr, 7);
+        updateHolidayIndicators(detectedHolidays);
+        
+        // Get current states (holidays auto-detected, promos manual)
         const holidays = getHolidayStates();
         const promos = getPromoStates();
         
@@ -414,7 +560,7 @@ function initializeDatePicker() {
         generateSampleData(dateStr, holidays, promos);
         console.log('Generated data for date:', dateStr, data);
         getPrediction(data);
-        console.log(data)
+        console.log(data);
       }
     }
   });
@@ -428,6 +574,9 @@ document.addEventListener('DOMContentLoaded', async function () {
   
   // Set today's date and generate initial data
   const today = setTodaysDate();
+  const detectedHolidays = detectHolidaysInRange(today, 7);
+  updateHolidayIndicators(detectedHolidays);
+
   generateSampleData(today);
   console.log('Generated initial data:', data);
 

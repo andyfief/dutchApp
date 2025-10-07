@@ -1,0 +1,6 @@
+add valid business hours for major holidays (christmas for sure, thansgiving close early?) so model doesn't get confused when we predict on them
+maybe check for business hour changes in 2020 for covid
+
+add school year flags
+
+Change UI so that it automatically checks for holidays instead of checkboxes. Checkboxes remain for promotions but need to select a day in the forecast range.
