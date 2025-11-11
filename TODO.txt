@@ -3,4 +3,4 @@ maybe check for business hour changes in 2020 for covid
 
 add school year flags
 
-Change UI so that it automatically checks for holidays instead of checkboxes. Checkboxes remain for promotions but need to select a day in the forecast range.
+Select individual days for promotion flags in UI. Checkbox -> Date select
